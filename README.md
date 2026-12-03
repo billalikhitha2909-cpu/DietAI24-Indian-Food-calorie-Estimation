@@ -1,176 +1,386 @@
-# AI Food Calorie Counter
+# AI-Based Indian Food Calorie Counter
 
-Take or upload a photo of a meal. The app suggests what the food is, you confirm it and choose
-the portion, and it estimates the calories, protein, carbohydrates, fat and fiber. It then adds the
-meal to a daily dashboard. The app is built for Indian food and runs on an ordinary laptop with no GPU.
+An AI-powered food recognition and calorie tracking application designed primarily for Indian foods.
 
-> **Academic demonstration.** Calorie and nutrient values are approximate estimates for typical
-> recipes and portions. They are not medical or dietary advice.
+Users can upload a food image, allow the AI model to identify the food, select the correct food suggestion, specify the portion size, and calculate its nutritional values.
 
-- **AI:** pretrained CLIP ViT-B/32 (zero-shot) recognises 73 foods, and any food you add becomes a new label without retraining.
-  On 658 labelled test photos its first suggestion was right 77% of the time, and the right food was in its top 3 for 93%.
-- **Confidence levels:** a high-confidence answer is pre-selected. Medium shows the top 3, and low or "not food" asks you to search.
-- **Whole plates:** the AI offers 3 to 8 likely foods (more when a plate has several dishes). Tap every food you can see; **+ Add a food** searches for anything it missed, and a food that is not in the database can be created right there. Each food gets its own portion, and they are calculated and saved together as one meal.
-- **Phone friendly:** live camera preview (where the browser allows it) with a fallback to the phone's camera app, photo preview with retake, light/dark mode, and cards instead of wide tables on small screens.
-- **Meal log:** edit or delete a saved meal, quick-add your recent foods, and old photos that were never saved to a meal are deleted after 24 hours.
-- **Portions:** pieces, katori, plate, bowl, cup or exact grams. Grams are never guessed from the photo.
-- **Nutrition data:** per 100 g, from the Indian Nutrient Databank (INDB) and USDA FoodData Central, with the source of every food stored.
-- **Built with:** Python, Flask, SQLite, HTML/CSS/JavaScript, Bootstrap and Chart.js. It works offline after the first model download.
+The application tracks daily food consumption and displays calorie and nutrient information through an interactive dashboard.
 
-Design and report: [Architecture & HLD](https://claude.ai/code/artifact/8e9e04f9-55a2-4157-8472-7a6e9f03e6b9) ·
-[Project report](https://claude.ai/code/artifact/b5350d5b-3e1e-4d6e-9e4c-bbff821bcce5)
+**The application runs on an ordinary laptop using CPU inference. A dedicated GPU is not required.**
+
+> **Academic demonstration:** Calorie and nutrient values are approximate estimates based on typical food compositions and portion sizes. They are not medical or dietary advice.
 
 ---
 
-## 1. What you need
+## 1. Key Features
 
-| | |
+### AI Food Recognition
+- Upload a food image for AI-based food identification.
+- Uses pretrained CLIP ViT-B/32 for zero-shot food classification.
+- Displays the top 3 predicted food suggestions.
+- Shows food confidence information.
+- Allows users to select the correct food.
+
+### Nutrition Calculation
+- Calculates calories, protein, carbohydrates, fat and fiber.
+- Supports portion-based and gram-based calculations.
+- Uses nutritional information stored in the food database.
+- Calculates nutrition according to the selected portion size.
+
+### Food Logging
+- Add recognized foods to the food log.
+- Select meal types:
+  - Breakfast
+  - Lunch
+  - Dinner
+  - Snack
+- Save food quantities and nutritional information.
+- Edit or delete existing food entries.
+
+### Dashboard
+- Displays daily calorie consumption.
+- Shows the daily calorie goal and remaining calories.
+- Displays protein, carbohydrates, fat and fiber.
+- Provides meal-wise calorie breakdown.
+- Shows recent food entries.
+
+### Food History
+- View previously logged meals.
+- Filter food logs by date.
+- Edit food quantities and meal types.
+- Delete food log entries.
+
+### User Profile
+- View and update personal information.
+- Update the daily calorie goal.
+- Manage profile information.
+
+---
+
+## 2. Technology Stack
+
+| Component | Technology |
 |---|---|
-| Python | 3.11 or newer (developed and tested with 3.13) |
-| Disk space | About 3 GB: AI model 1.2 GB, Python libraries 0.9 GB |
-| Memory | 8 GB RAM recommended (the model uses about 1–1.5 GB) |
-| Internet | Only for installation and the first start (model download) |
-| GPU | Not needed |
+| Frontend | React.js |
+| Frontend build tool | Vite |
+| Programming language | JavaScript |
+| UI styling | CSS |
+| Icons | Lucide React |
+| Backend | Python, FastAPI |
+| API communication | REST API |
+| AI model | CLIP ViT-B/32 |
+| Deep learning framework | PyTorch |
+| Database | SQLite |
+| Authentication | JWT-based authentication |
+| Image processing | Pillow |
+| API documentation | Swagger UI |
 
-## 2. Install (once)
+---
 
-Open PowerShell in the `food-calorie-counter` folder:
+## 3. AI Model
+
+The application uses the pretrained CLIP ViT-B/32 model for zero-shot food recognition.
+
+CLIP compares image representations with food descriptions to identify likely food categories.
+
+**AI recognition workflow:**
+
+1. User uploads a food image.
+2. Backend validates and processes the image.
+3. The CLIP model analyzes the image.
+4. The model generates food predictions.
+5. The top 3 suggestions are returned to the frontend.
+6. User confirms the food.
+7. The application calculates its nutritional values.
+
+The model runs on the CPU, so a dedicated GPU is not required.
+
+The first application startup may require downloading the pretrained model. Once downloaded and cached, subsequent startups can use the local model.
+
+---
+
+## 4. System Requirements
+
+| Requirement | Recommended |
+|---|---|
+| Python | 3.11 or newer |
+| Node.js | Compatible with Vite |
+| npm | Installed with Node.js |
+| RAM | 8 GB |
+| GPU | Not required |
+| Database | SQLite |
+| Internet | Required for initial installation and model download |
+
+---
+
+## 5. Installation and Setup
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/billalikhitha2909-cpu/DietAI24-Indian-Food-calorie-Estimation.git
+```
+
+Navigate into the project directory:
+
+```bash
+cd DietAI24-Indian-Food-calorie-Estimation
+```
+
+### Step 2: Create a Python Virtual Environment
 
 ```powershell
 python -m venv .venv
+```
+
+Activate the environment:
+
+```powershell
 .venv\Scripts\activate
+```
+
+If PowerShell blocks script execution, use:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Alternatively, use the virtual environment's Python executable directly.
+
+### Step 3: Install Backend Dependencies
+
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-macOS / Linux:
+### Step 4: Install Frontend Dependencies
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # Linux only: avoids a 2 GB GPU build
-pip install -r requirements.txt
-```
-
-If PowerShell says *running scripts is disabled*, skip `activate` and use the full path instead,
-for example `.venv\Scripts\python app.py`, or run
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
-
-## 3. Run
+Open a terminal in the project directory and run:
 
 ```powershell
-python app.py
+cd frontend
+npm install
 ```
 
-Open **http://127.0.0.1:5000** and create an account.
-
-- **The first start downloads the CLIP model (about 1.2 GB) into `models/`.** The website opens
-  immediately and shows "The AI model is loading" until the download finishes. Later starts load
-  the saved copy in about 5 seconds and need no internet.
-- The database `instance/food_calorie.db` is created automatically with 73 foods.
-
-### Use it from your phone (camera)
-
-The live camera preview needs a secure page (HTTPS or `localhost`). Over plain `http://192.168...` the
-phone's browser blocks it, so **Take Photo** opens the phone's own camera app instead. Both work.
-
-1. Connect the phone and the laptop to the same Wi-Fi.
-2. Start the app with `python app.py --host 0.0.0.0`.
-3. Find the laptop's address with `ipconfig` (the IPv4 address, for example `192.168.1.5`).
-4. On the phone, open `http://<laptop-address>:5000`, for example `http://192.168.1.5:5000`. **Take Photo** then opens the rear camera.
-
-Windows may ask whether Python can use the network; allow it for private networks.
-
-## 4. How to use
-
-1. **Scan food:** take or upload a photo of a dish or a whole plate (or choose *No photo? Search a food instead*).
-2. **Check:** the AI shows its confidence and its likely foods (3 to 8). Tap every food that is on the plate
-   (tap again to remove it). For anything missing, tap **+ Add a food** and search; if it is not in the
-   database at all, choose **Create "…" as a new food** and enter its values in the pop-up. Each food appears under
-   **Your plate** with its own portion. Choose the meal, then press **Calculate Calories**.
-3. **Save:** the result shows the total calories, protein, carbs, fat and fiber, plus one row per food.
-   **Save** stores all of them together. **Add more from this photo** adds further items later.
-4. **Dashboard** shows today's total, what is left of your goal, where the calories come from,
-   and the last 7 days. **History** lists past meals and whether the AI was right.
-   **Foods** lists every food and lets you add one that is missing.
-
-## 5. Test
+Return to the project root when finished:
 
 ```powershell
-python -m pytest            # 183 tests, about 20-90 seconds; no GPU needed
+cd ..
 ```
 
-Check the AI's accuracy on your own photos. Put them in folders named after foods in the
-database, then run:
+---
 
-```
-my_photos/
-├── Idli/           *.jpg
-├── Samosa/         *.jpg
-├── Roti - Chapati/ *.jpg     (use "-" instead of "/" in folder names)
-└── not_food/       *.jpg     (optional: photos that are not food)
-```
+## 6. Running the Application
+
+The application has two separate components: FastAPI backend and React frontend.
+
+Both must be running.
+
+### Terminal 1: Start FastAPI Backend
+
+From the project root:
 
 ```powershell
-python -m services.food_classifier --evaluate my_photos
-python -m services.food_classifier my_photo.jpg      # classify a single photo
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8081
 ```
 
-## 6. Project structure
+Backend URL:
 
-```
-app.py                  builds the Flask app, loads the model in the background
-config.py               every setting: upload limit, AI thresholds, paths
-routes/pages.py         HTML pages, login/register/logout, private photo route
-routes/api.py           JSON API (/api/predict, /api/calculate, /api/food-log, /api/food-log/batch, ...)
-services/auth.py        password hashing, login_required
-services/image_processor.py   validate, rotate, resize, strip EXIF, save
-services/food_classifier.py   CLIP zero-shot recognition and the --evaluate command
-services/calorie_calculator.py  portion -> grams -> calories and nutrients
-database/schema.sql     the four tables
-database/db.py          every SQL query
-database/nutrition_data.py   73 foods with per-100 g values and sources
-templates/, static/     pages, CSS, JavaScript, Bootstrap and Chart.js (stored locally)
-tests/                  183 automated tests
-instance/               the database and uploaded photos (created at run time, never public)
-models/                 the downloaded CLIP model
+```text
+http://localhost:8081
 ```
 
-## 7. Settings
+Swagger API documentation:
 
-All settings are in `config.py`. Common changes:
+```text
+http://localhost:8081/docs
+```
 
-| Setting | Default | Meaning |
+The backend initializes the AI classifier during application startup.
+
+### Terminal 2: Start React Frontend
+
+Open another terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Frontend URL:
+
+```text
+http://localhost:5173
+```
+
+Open the frontend in your browser and register or log in to use the application.
+
+---
+
+## 7. Backend API Endpoints
+
+The FastAPI backend exposes REST API endpoints for authentication, food recognition, nutrition calculation, food logging, history and user management.
+
+| Method | Endpoint | Description |
 |---|---|---|
-| `HIGH_CONFIDENCE` | 0.60 | At or above this, the top food is pre-selected |
-| `LOW_CONFIDENCE` | 0.30 | Below this, the user is asked to search |
-| `FOOD_GATE_THRESHOLD` | 0.50 | Below this, the photo "doesn't look like food" |
-| `SUGGESTION_MIN_CONFIDENCE` | 0.04 | Besides the top 3, foods scoring at least this are also offered |
-| `MAX_SUGGESTIONS` | 8 | Most foods offered after a scan |
-| `MAX_CONTENT_LENGTH` | 8 MB | Largest upload |
-| `DEFAULT_CALORIE_GOAL` | 2000 | New users' daily goal (each user can change it) |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate user |
+| GET | `/api/auth/me` | Get current user |
+| POST | `/api/auth/logout` | Log out |
+| POST | `/api/predict` | Recognize food using AI |
+| POST | `/api/calculate` | Calculate food nutrition |
+| POST | `/api/food-log` | Add food to daily log |
+| GET | `/api/dashboard` | Retrieve dashboard data |
+| GET | `/api/history` | Retrieve food history |
+| PUT | `/api/food-log/{log_id}` | Update a food log |
+| DELETE | `/api/food-log/{log_id}` | Delete a food log |
+| PUT | `/api/user/goal` | Update daily calorie goal |
+| PUT | `/api/user/profile` | Update user profile |
 
-Set the `SECRET_KEY` environment variable to keep users logged in across restarts. Without it, a new
-random key is made at every start.
+Interactive API documentation is available at:
 
-## 8. Troubleshooting
+`http://localhost:8081/docs`
 
-| Problem | Fix |
-|---|---|
-| "The AI model is loading" never ends | The first start downloads 1.2 GB; watch the terminal. Without internet on the first start, the page shows an error. Connect and restart. |
-| "Cannot reach the server" | The terminal running `python app.py` was closed. Start it again. |
-| iPhone photo rejected on a laptop | HEIC photos are not supported. Export the photo as JPG, or upload it from the iPhone itself (Safari converts it). |
-| Phone cannot open the app | Use `--host 0.0.0.0`, the same Wi-Fi, the laptop's IPv4 address, and allow Python through Windows Firewall. |
-| Port 5000 is busy | `python app.py --port 5050` |
-| Start again with an empty database | Stop the app and delete `instance/food_calorie.db` (and `instance/uploads/`). The database is recreated on the next start. |
+---
 
-## 9. Data sources and credits
+## 8. Project Structure
 
-- CLIP: Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, 2021
-  ([openai/clip-vit-base-patch32](https://huggingface.co/openai/clip-vit-base-patch32)).
-- Indian Nutrient Databank: Vijayakumar A., Dubasi H.B., Awasthi A., Jaacks L.M., *Development of an
-  Indian Food Composition Database*, Current Developments in Nutrition, 2024
-  ([data](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-)).
-- USDA FoodData Central: FNDDS and SR Legacy ([downloads](https://fdc.nal.usda.gov/download-datasets)).
-- Accuracy test photos: [Indian Food Images dataset](https://huggingface.co/datasets/rajistics/indian_food_images) (not included in this project).
-- Bootstrap 5.3.8 and Chart.js 4.5.1, both MIT licensed (in `static/vendor/`).
+```text
+DietAI24-FINAL/
+│
+├── backend/
+│   └── app/
+│       ├── core/
+│       │   └── config.py
+│       │
+│       ├── database/
+│       │   ├── connection.py
+│       │   └── repository.py
+│       │
+│       ├── routes/
+│       │   ├── auth.py
+│       │   ├── foods.py
+│       │   ├── predict.py
+│       │   ├── calculation.py
+│       │   ├── food_logs.py
+│       │   ├── food_log_manage.py
+│       │   ├── dashboard.py
+│       │   ├── history.py
+│       │   └── user.py
+│       │
+│       ├── schemas/
+│       ├── services/
+│       │   ├── auth.py
+│       │   ├── classifier_manager.py
+│       │   └── image_processor.py
+│       │
+│       └── main.py
+│
+├── frontend/
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       │   ├── Navbar.jsx
+│       │   ├── Sidebar.jsx
+│       │   └── StatCard.jsx
+│       │
+│       ├── pages/
+│       │   ├── Dashboard.jsx
+│       │   ├── FoodRecognition.jsx
+│       │   ├── History.jsx
+│       │   └── Profile.jsx
+│       │
+│       ├── services/
+│       │   └── api.js
+│       │
+│       ├── App.jsx
+│       ├── App.css
+│       └── main.jsx
+│
+├── database/
+├── instance/
+├── models/
+├── routes/
+├── services/
+├── static/
+├── templates/
+├── tests/
+│
+├── app.py
+├── config.py
+├── requirements.txt
+├── pytest.ini
+├── README.md
+└── LICENSE
+```
+
+**Note:** The repository also retains files from the earlier Flask implementation. The current React interface communicates with the FastAPI backend.
+
+---
+
+## 9. Database
+
+The application uses SQLite for persistent storage.
+
+The database stores information such as:
+
+- User accounts
+- Food information
+- Nutritional values
+- Food log entries
+- Daily calorie goals
+
+Database location:
+
+```text
+instance/food_calorie.db
+```
+
+The database and user-uploaded files are excluded from GitHub to protect local application data.
+
+---
+
+## 10. Testing
+
+The backend includes automated tests.
+
+Run the test suite from the project root:
+
+```powershell
+python -m pytest
+```
+
+---
+
+## 11. Important Notes
+
+- The application supports CPU-based AI inference.
+- A dedicated GPU is not required.
+- The AI model is downloaded and cached locally.
+- The SQLite database is maintained locally.
+- The frontend and backend must both be running.
+- Authentication uses HTTP cookies, so frontend API requests include credentials.
+- Nutritional values are estimates and may differ depending on ingredients, preparation methods and portion sizes.
+
+---
+
+## 12. Future Enhancements
+
+- Improve food recognition accuracy.
+- Expand the Indian food database.
+- Add whole-plate multi-food recognition.
+- Improve nutritional analysis.
+- Add more dashboard visualizations.
+- Improve mobile responsiveness.
+- Add downloadable nutrition reports.
+
+---
+
+## 13. License
+
+This project is available under the MIT License.
+
+---
+
+**Developed as an academic project: AI-Based Indian Food Calorie Counter.**
