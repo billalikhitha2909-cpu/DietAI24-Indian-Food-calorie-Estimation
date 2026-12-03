@@ -1,8 +1,8 @@
-# PROJECT_STATUS.md — AI Food Calorie Counter Using Food Images
+# PROJECT_STATUS.md — Calorie Counter
 
-Last updated: **2026-10-15**. This is the short status page. The full handover (architecture, API, database, roadmap, instructions for another assistant) is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+Last updated: **2026-12-03**
 
-> This file replaces the audit dated 2026-10-10, which had become outdated (146 tests, no photo cleanup, no media queries, no saved meals). Those points have all changed.
+This is the short project status page. The full architecture, API documentation, database details, development instructions, and roadmap are maintained in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ---
 
@@ -10,72 +10,232 @@ Last updated: **2026-10-15**. This is the short status page. The full handover (
 
 | Item | Status |
 |---|---|
-| Overall | Core workflow **photo → AI guess → confirm/correct → portion → calories → save → dashboard/history** works end to end |
-| Automated tests | **183 passed**, 0 failed, 0 skipped (`python -m pytest`, run 2026-10-15) |
-| Manual testing | Done by the developer with real photos (see below) |
-| Version control | Git repository: https://github.com/rolenson26/Calorie-Counter |
-| Blockers | None |
+| Overall | Core workflow — photo → AI recognition → food selection → portion → nutrition calculation → food logging → dashboard — implemented |
+| Frontend | React + Vite |
+| Backend | FastAPI |
+| Database | SQLite |
+| AI model | CLIP ViT-B/32 |
+| AI execution | CPU |
+| Automated tests | Current test count not yet established for the React + FastAPI version |
+| Manual testing | Core recognition, calculation, logging, and dashboard functionality previously verified |
+| Version control | GitHub repository connection for the current project folder needs verification |
+| Blockers | No confirmed blocking issue; additional integration testing required |
 
-## What works
+---
+
+## What Works
 
 | Area | Notes |
 |---|---|
-| Accounts | Register, login, logout; salted password hashes; each user sees only their own data |
-| Photo input | Upload, drag-and-drop, live camera preview (HTTPS/localhost), phone camera app fallback, preview and retake |
-| Image checks | JPG/PNG/WEBP only, 8 MB and 40 MP limits, EXIF rotation, resize, metadata (GPS) removed, random file names |
-| AI recognition | CLIP ViT-B/32 zero-shot over the **73 foods** in the database; food/not-food gate; high/medium/low confidence levels; top-3 suggestions |
-| Correction | Search all foods, add a custom food (it becomes an AI label straight away) |
-| **Multi-food plates** | The AI offers 3–8 likely foods (top 3 + any scoring ≥ 4 %, `config.py`); tap several; **+ Add a food** tile jumps to search; a missing food can be created in a pop-up on the scan page and goes straight on the plate; each food gets its own portion; total + per-food rows; all saved together (`POST /api/food-log/batch`, all-or-nothing) |
-| Nutrition | Calories, protein, carbs, fat, fiber from per-100 g values (INDB/USDA) × user-chosen portion |
-| Meal log | Save, edit portion/meal type, delete; quick-add recent foods |
-| Dashboard / history | Daily totals vs goal, energy split, last 7 days chart, history up to 31 days |
-| Other | Dark mode, mobile layout, unused photos deleted after 24 h, works offline once the model is in `models/` |
+| Authentication | Backend authentication and user-specific data handling implemented |
+| AI recognition | Image upload and food classification using CLIP ViT-B/32 |
+| AI suggestions | Returns up to three food predictions with confidence information |
+| Nutrition calculation | Calculates calories, protein, carbohydrates, fat, and fiber |
+| Portion management | Supports quantity and gram-based inputs |
+| Food logging | Saves food entries with meal types |
+| Dashboard | Displays daily calories, remaining calories, calorie goal, macronutrients, and meal breakdown |
+| History | Displays food logs with date filtering |
+| Edit food logs | Backend update endpoint implemented |
+| Delete food logs | Backend delete endpoint implemented |
+| Profile | Retrieves and updates user information and daily calorie goal |
+| API documentation | Available through FastAPI Swagger UI |
 
-## Manual test results (developer, 2026-10-15)
+---
 
-- **Single-food photos:** foods from the 73-food list are recognised well, including from different angles. This was informal testing with no counted accuracy figure.
-- **Multi-food photos (3–4 foods on one plate):** previously the user could pick only one food per calculation. **Fixed the same day:** the user can now select several foods in one step (see below).
+## Frontend Pages
 
-## Browser check of the multi-food flow (2026-10-15)
+| Page | File | Status |
+|---|---|---|
+| Food Recognition | `FoodRecognition.jsx` | Implemented and previously tested |
+| Dashboard | `Dashboard.jsx` | Implemented and previously tested |
+| History | `History.jsx` | Implemented; requires additional end-to-end testing |
+| Profile | `Profile.jsx` | Implemented; frontend save operation needs verification |
 
-Headless Edge at phone width (412 px), the real CLIP model, a throwaway database, and the sample thali photo (`static/img/example-thali.jpg`):
-tapped 2 suggestions, tapped one off and on again, added a third food by search, set three different portions (quick button, stepper, typed grams), triggered and checked a per-food error message, calculated (860 kcal, 3 rows), went back and forward (plate kept), saved (3 meals, dashboard total 860), used "Add more from this photo" (empty plate), and checked that a single food still shows the old one-food result. No JavaScript errors.
+---
 
-The README's "77 % top-1 / 93 % top-3 on 658 photos" figure cannot be reproduced from the repository, because the test photos are not included.
+## Backend API
 
-## Known limitations
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/predict` | POST | AI food recognition |
+| `/api/calculate` | POST | Nutrition calculation |
+| `/api/food-log` | POST | Save food entry |
+| `/api/dashboard` | GET | Retrieve dashboard information |
+| `/api/history` | GET | Retrieve food history |
+| `/api/food-log/{log_id}` | PUT | Update food entry |
+| `/api/food-log/{log_id}` | DELETE | Delete food entry |
+| `/api/auth/me` | GET | Retrieve current user profile |
+| `/api/user/profile` | PUT | Update user profile |
+| `/api/user/goal` | PUT | Update calorie goal |
 
-| Limitation | Plan |
+Additional authentication and food-management endpoints are available in the backend routes.
+
+---
+
+## Previously Verified Results
+
+### AI Recognition
+- Classifier manager imported successfully.
+- CLIP model loaded successfully.
+- Food image recognition tested.
+- One previously recorded CPU prediction took approximately 0.675 seconds.
+
+### Nutrition Calculation
+- Food selection and portion calculation tested.
+- Both quantity-based and gram-based inputs are supported.
+
+### Dashboard
+Previously displayed:
+- 504 kcal consumed.
+- 2,000 kcal daily goal.
+- 1,496 kcal remaining.
+- Protein: 13.7 g.
+- Carbohydrates: 88.8 g.
+- Fat: 9.6 g.
+- Breakfast: 504 kcal.
+- Recent meal: Plain Dosa, 240 g.
+
+These are historical test values, not current account data.
+
+### Profile
+- Profile API appeared in Swagger.
+- Profile update endpoint successfully updated test information.
+- React profile page and styling were implemented.
+- Complete frontend save workflow still requires verification.
+
+---
+
+## Known Limitations and Pending Verification
+
+| Area | Current status |
 |---|---|
-| The AI ranks the whole photo against the food list; it does not locate separate items. A longer suggestion list also contains some foods that are not on the plate | The user taps only the right ones |
-| In History, the 2nd and later foods of a plate show "Corrected (AI said …)", because `was_corrected` means "not the AI's top guess" | Open question (see `PROJECT_CONTEXT.md` I17) |
-| Portion size is chosen by the user, not estimated from the photo | By design |
-| Only foods in the database can be recognised | Users can add custom foods |
-| Nutrition values are typical-recipe estimates | Disclaimer in app and README |
-| No CSRF tokens on login/register/logout forms (only `SameSite=Lax` cookies) | Deferred |
-| No rate limiting or security headers | Deferred |
-| Users are logged out on restart unless `SECRET_KEY` is set | Documented in README |
-| Runs as a Flask server; a standalone Android APK is not feasible with PyTorch | Use the laptop/hotspot setup (`python app.py --host 0.0.0.0`) |
+| Food recognition accuracy | Informal testing performed; no reproducible accuracy benchmark established for the current version |
+| Separate food detection | CLIP classifies the complete image; it does not independently locate multiple food items |
+| Portion estimation | User enters the portion; AI does not estimate weight |
+| Nutrition accuracy | Values are estimates based on the nutrition database |
+| History editing | Requires frontend-to-backend testing |
+| History deletion | Requires frontend-to-backend testing |
+| Profile saving | Requires complete frontend-to-backend testing |
+| Authentication | Complete registration, login, logout, and session behavior should be retested |
+| Mobile responsiveness | Additional testing required |
+| Security | Authentication, authorization, CORS, and input validation should be reviewed |
+| GitHub | Correct remote repository for the current project folder has not yet been confirmed |
 
-## Deferred / optional
+---
 
-- HLD diagrams, project report, viva notes. These are not needed to run the program. Draft Mermaid diagrams are in `PROJECT_CONTEXT.md` §5 and §7 if they are needed for submission.
-- CSRF protection.
-- Removing the duplicate model weight file in `models/` (saves about 600 MB).
+## Development Environment
 
-## Changes on 2026-10-15
+| Component | Configuration |
+|---|---|
+| Operating system | Windows |
+| Frontend | React + Vite |
+| Backend | FastAPI |
+| Python | 3.13 |
+| Node.js | 24.15.0 |
+| npm | 11.12.1 |
+| Database | SQLite |
+| AI model | openai/clip-vit-base-patch32 |
+| Hardware | Intel Core i5, 8 GB RAM |
+| GPU | No dedicated GPU |
 
-- Fixed two corrupted lines in the README's phone-camera section and corrected the test count (164 → 165).
-- Replaced this outdated status file.
-- Added `PROJECT_CONTEXT.md`.
-- Put the project under git and pushed it to GitHub.
-- **Multi-food in one step:** "Your plate" on the scan page (`templates/index.html`, `static/js/main.js`, `static/css/style.css`), new `POST /api/food-log/batch` (`routes/api.py`) and `db.add_food_logs` (one transaction), 15 new tests (165 → 180).
-- **More suggestions and quick add:** `pick_suggestions` in `services/food_classifier.py` (3–8 foods, settings `SUGGESTION_MIN_CONFIDENCE`, `MAX_SUGGESTIONS`); "+ Add a food" tile; "Create … as a new food" in search results with a pop-up (`templates/_new_food_modal.html`); removed the "AI's top guess / AI suggestion" labels from the result rows. 3 new tests (180 → 183). Browser-checked: the sample thali now offers 6 foods (Dal, which is on the plate, was 6th), a food created in the pop-up lands on the plate and becomes an AI label.
+---
 
-## Commands
+## Run Commands
+
+### 1. Start Backend
+
+Run from the project root:
 
 ```powershell
-.venv\Scripts\python app.py                   # http://127.0.0.1:5000
-.venv\Scripts\python app.py --host 0.0.0.0    # reachable from phones on the same Wi-Fi
-.venv\Scripts\python -m pytest                # 183 tests
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8081
 ```
+
+Backend:
+
+`http://localhost:8081`
+
+Swagger documentation:
+
+`http://localhost:8081/docs`
+
+### 2. Start Frontend
+
+Open another PowerShell terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Frontend:
+
+`http://localhost:5173`
+
+### Important Configuration
+
+Frontend API base URL:
+
+```javascript
+const API_BASE_URL = 'http://localhost:8081/api';
+```
+
+Use `localhost` consistently in the frontend and browser to avoid authentication cookie issues.
+
+---
+
+## Remaining Work
+
+### High Priority
+- Test complete registration and login workflows.
+- Verify profile changes through the React frontend.
+- Test history date filtering.
+- Test editing food logs.
+- Test deleting food logs.
+- Run the current backend test suite.
+- Verify user-specific data isolation.
+- Test the complete application workflow.
+
+### Medium Priority
+- Improve mobile responsiveness.
+- Review frontend validation and error messages.
+- Verify dashboard calculations against database records.
+- Review authentication and API security.
+- Verify navigation between all pages.
+
+### Academic Documentation
+- Abstract.
+- Introduction.
+- Problem statement.
+- Objectives.
+- Existing and proposed systems.
+- System architecture.
+- UML diagrams.
+- Database design.
+- Module descriptions.
+- Testing documentation.
+- Screenshots.
+- Results and conclusion.
+- Future enhancements.
+- Viva preparation.
+
+---
+
+## Important Project Preservation Instructions
+
+The following resources must be preserved:
+
+```text
+instance/food_calorie.db
+models/
+```
+
+- Do not delete or recreate the existing database unnecessarily.
+- Do not delete the cached CLIP model.
+- Back up the database before schema modifications.
+- Do not commit database contents, model weights, credentials, or virtual environments to Git.
+- Preserve the existing React + FastAPI architecture.
+- Use **Calorie Counter** as the project name.
+
+---
+
+**Current development status:** The main application modules have been implemented. Core AI recognition, nutrition calculation, food logging, and dashboard functionality have previously been verified. The next priority is completing end-to-end testing of History, Profile, and Authentication, followed by a full regression test.
