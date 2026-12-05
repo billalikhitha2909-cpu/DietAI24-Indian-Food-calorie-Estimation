@@ -17,6 +17,7 @@ FRONTEND_ORIGINS = [
     if origin.strip()
 ]
 AUTH_COOKIE_SECURE = os.getenv("AUTH_COOKIE_SECURE", "false").lower() == "true"
+AUTH_COOKIE_SAMESITE = os.getenv("AUTH_COOKIE_SAMESITE", "lax").lower()
 LOAD_CLIP = os.getenv("LOAD_CLIP", "true").lower() == "true"
 
 MODEL_CACHE_DIR = BASE_DIR / "models"

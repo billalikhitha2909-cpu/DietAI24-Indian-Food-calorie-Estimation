@@ -10,7 +10,7 @@ from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer
 
 from backend.app.core.config import DEFAULT_CALORIE_GOAL
-from backend.app.core.config import AUTH_COOKIE_SECURE
+from backend.app.core.config import AUTH_COOKIE_SECURE, AUTH_COOKIE_SAMESITE
 from backend.app.database.connection import get_db
 from backend.app.database import repository
 
@@ -131,7 +131,7 @@ def set_auth_cookie(response: Response, token: str):
         value=token,
         httponly=True,
         secure=AUTH_COOKIE_SECURE,
-        samesite="lax",
+        samesite=AUTH_COOKIE_SAMESITE,
         max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/"
     )
@@ -142,7 +142,7 @@ def clear_auth_cookie(response: Response):
         key=COOKIE_NAME,
         path="/",
         httponly=True,
-        samesite="lax"
+        samesite=AUTH_COOKIE_SAMESITE
     )
 
 
