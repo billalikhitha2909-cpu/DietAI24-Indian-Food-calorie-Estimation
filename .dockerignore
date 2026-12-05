@@ -1,0 +1,21 @@
+# Keep secrets, local databases, model weights, and development artifacts out of the image.
+.git
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.env
+**/.env
+instance/*
+models/*
+frontend/node_modules
+frontend/dist
+frontend/
+node_modules
+datasets/
+tests/
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+*.log

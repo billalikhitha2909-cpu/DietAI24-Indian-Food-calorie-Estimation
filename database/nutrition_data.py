@@ -1,9 +1,11 @@
 """
-database/nutrition_data.py - the starter nutrition database (73 foods, Indian focus).
+database/nutrition_data.py - the original 82 curated foods, Indian focus.
 
 What it is
     A plain Python list. On the first run, db.init_db() copies every entry into
-    the `foods` table. After that, the table is the single source of truth.
+    the `foods` table and loads 418 source-imported records from
+    `usda_foods.json`, bringing the catalog to 500 foods. The SQLite table is
+    the single source of truth for the application.
     Each food is also one label the AI model can predict (see ai_prompt).
 
 Units
@@ -125,7 +127,7 @@ FOODS = [
      "source": "INDB ASC162 (Chickpeas curry)"},
     {"name": "Sambar", "category": "Dal & Legumes", "serving_unit": "katori", "serving_grams": 150,
      "calories": 96.9, "protein": 3.4, "carbs": 10.6, "fat": 4.4, "fiber": 3.5,
-     "ai_prompt": "a photo of sambar, South Indian lentil and vegetable stew",
+     "ai_prompt": "a photo of sambar or sambhar, South Indian lentil and vegetable stew in a bowl",
      "source": "INDB ASC167 (Sambar)"},
 
     # ---- Vegetable Curry ----
@@ -149,6 +151,18 @@ FOODS = [
      "calories": 65.1, "protein": 1.4, "carbs": 4.4, "fat": 4.5, "fiber": 3.3,
      "ai_prompt": "a photo of baingan bharta, smoky mashed eggplant curry",
      "source": "INDB ASC177 (Brinjal bhartha)"},
+    {"name": "Tomato", "category": "Vegetable", "serving_unit": "medium", "serving_grams": 123,
+     "calories": 18.0, "protein": 0.9, "carbs": 3.9, "fat": 0.2, "fiber": 1.2,
+     "ai_prompt": "a photo of a whole red tomato or sliced fresh tomato served with an Indian meal",
+     "source": "USDA SR Legacy 170457 (Tomatoes, red, ripe, raw)"},
+    {"name": "Cucumber", "category": "Vegetable", "serving_unit": "cup sliced", "serving_grams": 104,
+     "calories": 15.0, "protein": 0.7, "carbs": 3.6, "fat": 0.1, "fiber": 0.5,
+     "ai_prompt": "a photo of fresh cucumber slices or cucumber sticks served as an Indian meal side",
+     "source": "USDA SR Legacy 168409 (Cucumber, with peel, raw)"},
+    {"name": "Carrot", "category": "Vegetable", "serving_unit": "medium", "serving_grams": 61,
+     "calories": 41.0, "protein": 0.9, "carbs": 9.6, "fat": 0.2, "fiber": 2.8,
+     "ai_prompt": "a photo of a whole orange carrot or carrot sticks served with an Indian meal",
+     "source": "USDA SR Legacy 170393 (Carrots, raw)"},
 
     # ---- Paneer ----
     {"name": "Paneer Butter Masala", "category": "Paneer", "serving_unit": "katori", "serving_grams": 150,
@@ -241,6 +255,10 @@ FOODS = [
      "calories": 216.5, "protein": 13.4, "carbs": 30.7, "fat": 5.3, "fiber": 4.9,
      "ai_prompt": "a photo of dhokla, yellow steamed gram flour sponge squares",
      "source": "INDB ASC474 (Dhokla)"},
+    {"name": "Papad", "category": "Snack", "serving_unit": "piece", "serving_grams": 12,
+     "calories": 371.0, "protein": 25.6, "carbs": 59.9, "fat": 3.25, "fiber": 18.6,
+     "ai_prompt": "a photo of a thin round Indian papad or papadum, roasted or fried lentil wafer served with a meal",
+     "source": "USDA SR Legacy 168106 (Papad); 12 g piece weight is an approximate household serving"},
     {"name": "Veg Sandwich", "category": "Snack", "serving_unit": "piece", "serving_grams": 130,
      "calories": 244.3, "protein": 4.5, "carbs": 23.2, "fat": 15.4, "fiber": 2.4,
      "ai_prompt": "a photo of a vegetable sandwich, bread slices filled with vegetables",
@@ -361,4 +379,28 @@ FOODS = [
      "calories": 83.0, "protein": 1.7, "carbs": 18.7, "fat": 1.2, "fiber": 4.0,
      "ai_prompt": "a photo of pomegranate, red pomegranate seeds",
      "source": "USDA SR Legacy 169134 (Pomegranates)"},
+
+    # ---- Chutneys & meal accompaniments ----
+    {"name": "Coconut Chutney", "category": "Chutney & Condiments", "serving_unit": "tablespoon", "serving_grams": 20,
+     "calories": 266.0, "protein": 2.7, "carbs": 7.8, "fat": 24.96, "fiber": 2.16,
+     "ai_prompt": "a photo of coconut chutney, pale white coconut condiment served with South Indian idli or dosa",
+     "source": "Sarkar et al., JPP 2018;7(6):1342-1346, Table 8 (plain coconut chutney)"},
+    {"name": "Coriander Chutney", "category": "Chutney & Condiments", "serving_unit": "tablespoon", "serving_grams": 15,
+     "calories": 22.0, "protein": 1.71, "carbs": 3.15, "fat": 0.34, "fiber": 0.61,
+     "ai_prompt": "a photo of green coriander chutney, fresh cilantro leaf chutney served as an Indian condiment",
+     "source": "Sarkar et al., JPP 2018;7(6):1342-1346, Table 8 (plain coriander chutney)"},
+
+    # ---- Fresh aromatics ----
+    {"name": "Lemon", "category": "Fruit", "serving_unit": "wedge", "serving_grams": 7,
+     "calories": 29.0, "protein": 1.1, "carbs": 9.32, "fat": 0.3, "fiber": 2.8,
+     "ai_prompt": "a photo of a fresh lemon wedge or lemon slice served beside an Indian meal",
+     "source": "USDA SR Legacy 167746 (Lemons, raw, without peel)"},
+    {"name": "Onion", "category": "Vegetable", "serving_unit": "slice", "serving_grams": 14,
+     "calories": 40.0, "protein": 1.1, "carbs": 9.34, "fat": 0.1, "fiber": 1.7,
+     "ai_prompt": "a photo of raw onion slices or rings, red or white onion served with Indian food",
+     "source": "USDA SR Legacy 170000 (Onions, raw)"},
+    {"name": "Coriander Leaves", "category": "Herbs", "serving_unit": "sprig", "serving_grams": 2.2,
+     "calories": 23.0, "protein": 2.13, "carbs": 3.67, "fat": 0.52, "fiber": 2.8,
+     "ai_prompt": "a photo of fresh coriander leaves or cilantro, green leaf garnish on Indian food",
+     "source": "USDA SR Legacy 169997 (Coriander/cilantro leaves, raw)"},
 ]

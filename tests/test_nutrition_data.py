@@ -1,4 +1,7 @@
 """Checks on the starter nutrition data, so a typing mistake can never reach the app."""
+import json
+from pathlib import Path
+
 from database.nutrition_data import FOODS
 
 # The foods named in the project brief (roti and chapati are one entry).
@@ -42,3 +45,20 @@ def test_every_food_has_a_prompt_and_a_source():
     for food in FOODS:
         assert food["ai_prompt"].startswith("a photo of "), food["name"]
         assert food["source"].startswith(("INDB ", "USDA ")), food["name"]
+
+
+def test_imported_usda_catalog_has_418_traceable_records():
+    imported = json.loads(Path("database/usda_foods.json").read_text(encoding="utf-8"))
+
+    assert len(imported) == 418
+    assert len({food["source_record_id"] for food in imported}) == 418
+    assert len({food["name"].casefold() for food in imported}) == 418
+
+    for food in imported:
+        assert food["source_name"].startswith("USDA FoodData Central")
+        assert food["reference_basis"].startswith("per 100 g")
+        assert food["verification_status"] == "verified"
+        assert food["record_type"] in {"raw_ingredient", "prepared_food"}
+        assert 0 <= food["calories"] <= 900
+        for field in ("protein", "carbs", "fat", "fiber"):
+            assert 0 <= food[field] <= 100, (food["name"], field)

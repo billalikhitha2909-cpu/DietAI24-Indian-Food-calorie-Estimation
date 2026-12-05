@@ -31,8 +31,39 @@ CREATE TABLE IF NOT EXISTS foods (
     ai_prompt          TEXT    NOT NULL,                  -- sentence the CLIP model compares the photo with
     is_custom          INTEGER NOT NULL DEFAULT 0 CHECK (is_custom IN (0, 1)),
     created_by         INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    source             TEXT    NOT NULL DEFAULT 'User'
+    source             TEXT    NOT NULL DEFAULT 'User',
+    source_name        TEXT,
+    source_record_id   TEXT,
+    preparation_state  TEXT NOT NULL DEFAULT 'unspecified',
+    reference_basis    TEXT NOT NULL DEFAULT 'per 100 g',
+    verification_status TEXT NOT NULL DEFAULT 'needs_review',
+    nutrition_method   TEXT NOT NULL DEFAULT 'source_recorded',
+    record_type        TEXT NOT NULL DEFAULT 'unspecified',
+    cuisine_scope      TEXT NOT NULL DEFAULT 'unclassified'
 );
+
+-- Source-level nutrient records retain provenance even when a source food is
+-- incomplete for the calculator or overlaps an existing catalog food.
+CREATE TABLE IF NOT EXISTS food_source_records (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    food_id             INTEGER REFERENCES foods(id) ON DELETE SET NULL,
+    source_name         TEXT NOT NULL,
+    publisher           TEXT,
+    source_record_id    TEXT NOT NULL,
+    source_food_name    TEXT NOT NULL,
+    scientific_name     TEXT,
+    category            TEXT,
+    preparation_state   TEXT NOT NULL,
+    reference_basis     TEXT NOT NULL,
+    source_units_json   TEXT NOT NULL,
+    nutrients_json      TEXT NOT NULL,
+    verification_status TEXT NOT NULL,
+    nutrition_method    TEXT NOT NULL,
+    source_url          TEXT,
+    imported_at         TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (source_name, source_record_id)
+);
+CREATE INDEX IF NOT EXISTS idx_food_source_records_food ON food_source_records(food_id);
 
 -- What the AI said about each uploaded photo.
 CREATE TABLE IF NOT EXISTS predictions (

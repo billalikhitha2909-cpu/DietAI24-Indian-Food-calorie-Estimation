@@ -2,7 +2,6 @@ import logging
 from backend.app.database.connection import get_connection
 import threading
 
-import torch
 
 from backend.app.core import config
 
@@ -14,6 +13,8 @@ def load_classifier(app):
     """Load CLIP once in a background thread."""
 
     try:
+        import torch
+
         from services.food_classifier import FoodClassifier
 
         torch.set_num_threads(2)

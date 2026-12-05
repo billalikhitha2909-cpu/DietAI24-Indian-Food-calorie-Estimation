@@ -1,0 +1,205 @@
+{
+  "dataset": "USDA FoodData Central SR Legacy",
+  "release": "April 2018",
+  "method": "Compare the five per-100-g core values by FDC ID; accept differences up to 0.051 for catalog rounding.",
+  "matched_existing_records": [
+    {
+      "fdc_id": "170457",
+      "name": "Tomato",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "168409",
+      "name": "Cucumber",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "170393",
+      "name": "Carrot",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "173424",
+      "name": "Boiled Egg",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "168106",
+      "name": "Papad",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "171284",
+      "name": "Curd",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "173944",
+      "name": "Banana",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "171688",
+      "name": "Apple",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "169910",
+      "name": "Mango",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "169097",
+      "name": "Orange",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "169926",
+      "name": "Papaya",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "167765",
+      "name": "Watermelon",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "174683",
+      "name": "Grapes",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "173044",
+      "name": "Guava",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "169134",
+      "name": "Pomegranate",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "167746",
+      "name": "Lemon",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "170000",
+      "name": "Onion",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    },
+    {
+      "fdc_id": "169997",
+      "name": "Coriander Leaves",
+      "nutrient_ids": [
+        "1003",
+        "1004",
+        "1005",
+        "1008",
+        "1079"
+      ]
+    }
+  ]
+}

@@ -65,7 +65,7 @@ def test_transparent_png_gets_a_white_background(settings):
 
 
 def test_users_filename_is_never_used(settings):
-    _, path = process_upload(image_bytes(), "../../app.py.jpg", settings)
+    _, path = process_upload(image_bytes(), "../../secret.jpg", settings)
     assert ".." not in path and "app" not in path
     assert len(list(settings["UPLOAD_FOLDER"].iterdir())) == 1
 

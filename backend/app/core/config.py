@@ -1,10 +1,23 @@
 from pathlib import Path
+import os
+
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parents[3]
+load_dotenv(BASE_DIR / "backend" / ".env")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-DATABASE_PATH = BASE_DIR / "instance" / "food_calorie.db"
+DATABASE_PATH = Path(os.getenv("DATABASE_PATH", BASE_DIR / "instance" / "food_calorie.db"))
 
-UPLOAD_FOLDER = BASE_DIR / "instance" / "uploads"
+UPLOAD_FOLDER = Path(os.getenv("UPLOAD_FOLDER", BASE_DIR / "instance" / "uploads"))
+
+FRONTEND_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+AUTH_COOKIE_SECURE = os.getenv("AUTH_COOKIE_SECURE", "false").lower() == "true"
+LOAD_CLIP = os.getenv("LOAD_CLIP", "true").lower() == "true"
 
 MODEL_CACHE_DIR = BASE_DIR / "models"
 

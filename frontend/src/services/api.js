@@ -1,4 +1,72 @@
-const API_BASE_URL = 'http://localhost:8081/api'
+const API_ORIGIN = import.meta.env.VITE_API_ORIGIN || 'http://localhost:8081'
+const API_BASE_URL = `${API_ORIGIN.replace(/\/$/, '')}/api`
+
+function getApiError(data, fallback) {
+  if (Array.isArray(data.detail)) {
+    return data.detail
+      .map((item) => (typeof item === 'string' ? item : item.msg || 'Invalid information'))
+      .join(', ')
+  }
+  return data.detail || data.error || fallback
+}
+
+// ================================
+// AUTHENTICATION
+// ================================
+
+export async function loginUser(email, password) {
+  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.trim(), password }),
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(getApiError(data, 'Unable to sign in'))
+  }
+
+  return data.user
+}
+
+export async function registerUser(name, email, password) {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(getApiError(data, 'Unable to create your account'))
+  }
+
+  return data
+}
+
+export async function logoutUser() {
+  const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(getApiError(data, 'Unable to sign out'))
+  }
+
+  return data
+}
+
+// ================================
+// FOOD RECOGNITION (CLIP)
+// ================================
+
 export async function predictFood(image) {
   const formData = new FormData()
   formData.append('file', image)
@@ -17,7 +85,37 @@ export async function predictFood(image) {
 
   return data
 }
-export async function calculateNutrition(foodId, quantity) {
+
+// ================================
+// GEMINI FOOD RECOGNITION
+// ================================
+
+export async function analyzeFood(image) {
+  const formData = new FormData()
+  formData.append('file', image)
+
+  const response = await fetch(`${API_BASE_URL}/food/analyze`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(
+      data.detail || data.error || 'Food analysis failed'
+    )
+  }
+
+  return data
+}
+
+// ================================
+// NUTRITION CALCULATION
+// ================================
+
+export async function calculateNutrition(foodId, quantity, grams) {
   const response = await fetch(`${API_BASE_URL}/calculate`, {
     method: 'POST',
     credentials: 'include',
@@ -26,7 +124,7 @@ export async function calculateNutrition(foodId, quantity) {
     },
     body: JSON.stringify({
       food_id: foodId,
-      quantity: quantity,
+      ...(grams ? { grams: Number(grams) } : { quantity: Number(quantity) }),
     }),
   })
 
@@ -38,7 +136,35 @@ export async function calculateNutrition(foodId, quantity) {
 
   return data
 }
-export async function addFoodToLog(foodId, quantity, mealType) {
+
+export async function calculateNutritionBatch(items) {
+  const response = await fetch(`${API_BASE_URL}/calculate/batch`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items }),
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || 'Nutrition calculation failed')
+  return data
+}
+
+export async function searchFoods(query) {
+  const params = new URLSearchParams({ q: query.trim() })
+  const response = await fetch(`${API_BASE_URL}/foods?${params}`, {
+    method: 'GET',
+    credentials: 'include',
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || 'Food search failed')
+  return data.foods || []
+}
+
+// ================================
+// FOOD LOGGING
+// ================================
+
+export async function addFoodToLog(foodId, quantity, mealType, grams) {
   const response = await fetch(`${API_BASE_URL}/food-log`, {
     method: 'POST',
     credentials: 'include',
@@ -47,7 +173,7 @@ export async function addFoodToLog(foodId, quantity, mealType) {
     },
     body: JSON.stringify({
       food_id: foodId,
-      quantity: Number(quantity),
+      ...(grams ? { grams: Number(grams) } : { quantity: Number(quantity) }),
       meal_type: mealType,
     }),
   })
@@ -59,7 +185,25 @@ export async function addFoodToLog(foodId, quantity, mealType) {
   }
 
   return data
-}export async function getDashboardData() {
+}
+
+export async function addFoodsToLog(items, mealType) {
+  const response = await fetch(`${API_BASE_URL}/food-log/batch`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ meal_type: mealType, items }),
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || 'Failed to add foods to log')
+  return data
+}
+
+// ================================
+// DASHBOARD
+// ================================
+
+export async function getDashboardData() {
   const response = await fetch(`${API_BASE_URL}/dashboard`, {
     method: 'GET',
     credentials: 'include',
@@ -72,7 +216,13 @@ export async function addFoodToLog(foodId, quantity, mealType) {
   }
 
   return data
-}export async function getFoodHistory(startDate, endDate) {
+}
+
+// ================================
+// FOOD HISTORY
+// ================================
+
+export async function getFoodHistory(startDate, endDate) {
   const params = new URLSearchParams()
 
   if (startDate) params.append('from', startDate)
@@ -94,6 +244,10 @@ export async function addFoodToLog(foodId, quantity, mealType) {
 
   return data
 }
+
+// ================================
+// UPDATE FOOD LOG
+// ================================
 
 export async function updateFoodLog(logId, quantity, mealType) {
   const response = await fetch(
@@ -120,6 +274,10 @@ export async function updateFoodLog(logId, quantity, mealType) {
   return data
 }
 
+// ================================
+// DELETE FOOD LOG
+// ================================
+
 export async function deleteFoodLog(logId) {
   const response = await fetch(
     `${API_BASE_URL}/food-log/${logId}`,
@@ -136,7 +294,9 @@ export async function deleteFoodLog(logId) {
   }
 
   return data
-}// ================================
+}
+
+// ================================
 // USER PROFILE
 // ================================
 

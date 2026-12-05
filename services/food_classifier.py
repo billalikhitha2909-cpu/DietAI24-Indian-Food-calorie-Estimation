@@ -207,20 +207,21 @@ class FoodClassifier:
 # ================================================================ command line
 
 def _load_classifier():
-    from config import Config
-    from database.db import connect, init_db
+    from backend.app.core import config
+    from backend.app.database.connection import get_connection
+    from database.setup import initialize_database
 
-    conn = connect(Config.DATABASE)
-    init_db(conn)
+    initialize_database(config.DATABASE_PATH)
+    conn = get_connection()
     foods = [dict(row) for row in conn.execute("SELECT id, name, ai_prompt FROM foods")]
     conn.close()
 
-    print(f"Loading {Config.MODEL_NAME} ...")
+    print(f"Loading {config.MODEL_NAME} ...")
     start = time.perf_counter()
     classifier = FoodClassifier(
-        Config.MODEL_NAME, Config.MODEL_CACHE_DIR,
-        Config.HIGH_CONFIDENCE, Config.LOW_CONFIDENCE, Config.FOOD_GATE_THRESHOLD,
-        Config.SUGGESTION_MIN_CONFIDENCE, Config.MAX_SUGGESTIONS,
+        config.MODEL_NAME, config.MODEL_CACHE_DIR,
+        config.HIGH_CONFIDENCE, config.LOW_CONFIDENCE, config.FOOD_GATE_THRESHOLD,
+        config.SUGGESTION_MIN_CONFIDENCE, config.MAX_SUGGESTIONS,
     )
     classifier.set_foods(foods)
     print(f"Ready in {time.perf_counter() - start:.1f} s with {len(foods)} foods as labels\n")
@@ -228,10 +229,10 @@ def _load_classifier():
 
 
 def _open(path):
-    from config import Config
+    from backend.app.core import config
     from services.image_processor import load_image
 
-    return load_image(path, path.name, Config.ALLOWED_EXTENSIONS, Config.MAX_IMAGE_PIXELS)
+    return load_image(path, path.name, config.ALLOWED_EXTENSIONS, config.MAX_IMAGE_PIXELS)
 
 
 def _describe(result):

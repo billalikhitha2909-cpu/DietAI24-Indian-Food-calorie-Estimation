@@ -1,1 +1,1 @@
-"""Database package: schema, starter nutrition data and all SQL queries."""
+"""SQLite schema, catalog data, and initialization helpers."""

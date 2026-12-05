@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8081:10000"
+    env_file:
+      - backend/.env
+    environment:
+      PORT: "10000"
+      DATABASE_PATH: /var/data/food_calorie.db
+      FRONTEND_ORIGINS: http://localhost:5173
+      AUTH_COOKIE_SECURE: "false"
+      LOAD_CLIP: "false"
+      JWT_SECRET: ${JWT_SECRET:-local-only-change-this-secret}
+    volumes:
+      - ./instance:/var/data

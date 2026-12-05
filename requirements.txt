@@ -1,11 +1,15 @@
-# Install everything with:  pip install -r requirements.txt
-#
-# Linux only: install the CPU build of PyTorch first to avoid a ~2 GB GPU download:
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
-# (On Windows and macOS the normal torch package is already CPU-only.)
+# Install dependencies: pip install -r requirements.txt
+# For a smaller CPU-only PyTorch install on Linux:
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
 
-Flask>=3.1,<4           # web framework; also installs Jinja2 (templates) and Werkzeug (security helpers)
-Pillow>=11,<13          # open, check, rotate, resize and re-save uploaded images
-torch>=2.6,<3           # runs the AI model on the CPU
-transformers>=5.0,<6    # downloads and runs the pretrained CLIP model
-pytest>=8,<10           # automated tests
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9,<1
+python-jose[cryptography]>=3.3,<4
+email-validator>=2,<3
+python-dotenv>=1,<2
+Pillow>=11,<13
+torch>=2.6,<3
+transformers>=5.0,<6
+google-genai>=1.0,<4
+pytest>=8,<10

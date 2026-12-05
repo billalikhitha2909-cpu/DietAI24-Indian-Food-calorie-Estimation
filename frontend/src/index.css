@@ -1,9 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root {
-  font-family: 'Inter', sans-serif;
-  color: #24332b;
-  background: #f5f8f5;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  color: #26372d;
+  background: #f3eee4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -18,6 +16,27 @@
 body {
   min-width: 320px;
   min-height: 100vh;
+  background-color: #eee7db;
+}
+
+.app-container {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-container::before {
+  content: '';
+  position: fixed;
+  inset: -5px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(115deg, rgba(20, 31, 22, 0.40), rgba(37, 31, 21, 0.12) 56%, rgba(24, 27, 18, 0.28)),
+    url('../Vibrant%20Indian%20Meal%20Spread.png');
+  background-size: cover;
+  background-position: center;
+  filter: blur(2.5px);
+  transform: scale(1.01);
 }
 
 button, input {
@@ -31,4 +50,10 @@ button {
 a {
   text-decoration: none;
   color: inherit;
+}
+
+@media (max-width: 768px) {
+  .app-container::before {
+    background-position: 54% center;
+  }
 }

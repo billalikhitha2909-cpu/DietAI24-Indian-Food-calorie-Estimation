@@ -1,0 +1,9 @@
+# Runtime dependencies for the Render API image (CLIP is optional and disabled there).
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9,<1
+python-jose[cryptography]>=3.3,<4
+email-validator>=2,<3
+python-dotenv>=1,<2
+Pillow>=11,<13
+google-genai>=1.0,<4

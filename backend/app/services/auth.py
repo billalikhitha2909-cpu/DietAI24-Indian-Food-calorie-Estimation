@@ -1,22 +1,46 @@
 import re
 import sqlite3
+import hashlib
+import hmac
+import secrets
 from datetime import datetime, timedelta, timezone
 
 from jose import jwt, JWTError
-from werkzeug.security import (
-    check_password_hash,
-    generate_password_hash
-)
-
 from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer
 
 from backend.app.core.config import DEFAULT_CALORIE_GOAL
+from backend.app.core.config import AUTH_COOKIE_SECURE
 from backend.app.database.connection import get_db
 from backend.app.database import repository
 
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def generate_password_hash(password):
+    salt = secrets.token_urlsafe(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 600_000)
+    return f"pbkdf2:sha256:600000${salt}${digest.hex()}"
+
+
+def check_password_hash(encoded, password):
+    """Verify persisted PBKDF2 and scrypt password hashes."""
+    try:
+        method, salt, expected_hex = encoded.split("$", 2)
+        expected = bytes.fromhex(expected_hex)
+        raw = password.encode()
+        if method.startswith("pbkdf2:"):
+            _, digest_name, iterations = method.split(":", 2)
+            actual = hashlib.pbkdf2_hmac(digest_name, raw, salt.encode(), int(iterations), dklen=len(expected))
+        elif method.startswith("scrypt:"):
+            _, n, r, p = method.split(":", 3)
+            actual = hashlib.scrypt(raw, salt=salt.encode(), n=int(n), r=int(r), p=int(p), dklen=len(expected))
+        else:
+            return False
+        return hmac.compare_digest(actual, expected)
+    except (AttributeError, TypeError, ValueError, OverflowError):
+        return False
 
 # Set JWT_SECRET as an environment variable before deployment.
 JWT_SECRET = __import__("os").environ.get(
@@ -106,7 +130,7 @@ def set_auth_cookie(response: Response, token: str):
         key=COOKIE_NAME,
         value=token,
         httponly=True,
-        secure=False,  # True when deployed over HTTPS
+        secure=AUTH_COOKIE_SECURE,
         samesite="lax",
         max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/"

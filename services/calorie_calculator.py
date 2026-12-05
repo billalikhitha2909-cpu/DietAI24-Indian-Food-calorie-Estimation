@@ -1,7 +1,7 @@
 """
 services/calorie_calculator.py - portion -> grams -> calories and nutrients.
 
-Plain Python with no database, no Flask and no AI, so it is easy to test and
+Plain Python with no database or AI, so it is easy to test and
 easy to explain. The API (Part 4) loads a food row from the database, passes
 it in here, and gets numbers back.
 

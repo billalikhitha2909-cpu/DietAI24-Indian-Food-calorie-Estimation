@@ -46,6 +46,21 @@ function Dashboard() {
   const formatNumber = (value) =>
     Number(value ?? 0).toLocaleString('en-IN')
 
+  const macroBreakdown = [
+    { key: 'protein', label: 'Protein', grams: Math.max(0, Number(totals.protein) || 0), kcalPerGram: 4, color: '#4f8055' },
+    { key: 'carbs', label: 'Carbohydrates', grams: Math.max(0, Number(totals.carbs) || 0), kcalPerGram: 4, color: '#dfa84d' },
+    { key: 'fat', label: 'Fat', grams: Math.max(0, Number(totals.fat) || 0), kcalPerGram: 9, color: '#bd7861' },
+  ].map((macro) => ({ ...macro, calories: macro.grams * macro.kcalPerGram }))
+  const macroCalories = macroBreakdown.reduce((sum, macro) => sum + macro.calories, 0)
+  const ringCircumference = 2 * Math.PI * 47
+  let ringOffset = 0
+  const macroSegments = macroBreakdown.map((macro) => {
+    const length = macroCalories > 0 ? (macro.calories / macroCalories) * ringCircumference : 0
+    const segment = { ...macro, length, offset: ringOffset }
+    ringOffset += length
+    return segment
+  })
+
   if (loading) {
     return (
       <div className="dashboard">
@@ -163,24 +178,80 @@ function Dashboard() {
 
       </section>
 
-      {/* Meal-wise calorie breakdown */}
-      <section className="dashboard-section">
-        <h2>Calories by Meal</h2>
+      <div className="dashboard-insights-grid">
+        <section className="dashboard-section macro-nutrition-card" aria-labelledby="macro-chart-heading">
+          <h2 id="macro-chart-heading">Nutrient energy split</h2>
+          <p className="macro-chart-caption">How protein, carbohydrates and fat contribute to today’s energy.</p>
 
-        <div className="meal-breakdown-grid">
-          {['breakfast', 'lunch', 'dinner', 'snack'].map((meal) => (
-            <div className="meal-breakdown-card" key={meal}>
-              <h3>
-                {meal.charAt(0).toUpperCase() + meal.slice(1)}
-              </h3>
-
-              <strong>
-                {formatNumber(mealTotals[meal])} kcal
-              </strong>
+          <div className="macro-chart-content">
+            <div className="macro-donut-wrap">
+              <svg className="macro-donut" viewBox="0 0 120 120" role="img" aria-labelledby="macro-chart-title macro-chart-description">
+                <title id="macro-chart-title">Today's nutrient energy split</title>
+                <desc id="macro-chart-description">
+                  {macroCalories > 0
+                    ? macroBreakdown.map((macro) => `${macro.label}: ${Math.round(macro.calories / macroCalories * 100)} percent`).join(', ')
+                    : 'No nutrient totals recorded yet.'}
+                </desc>
+                <circle className="macro-donut-track" cx="60" cy="60" r="47" />
+                {macroSegments.map((macro) => macro.length > 0 && (
+                  <circle
+                    key={macro.key}
+                    className="macro-donut-segment"
+                    cx="60"
+                    cy="60"
+                    r="47"
+                    stroke={macro.color}
+                    strokeDasharray={`${macro.length} ${ringCircumference}`}
+                    strokeDashoffset={-macro.offset}
+                  />
+                ))}
+              </svg>
+              <div className="macro-donut-center">
+                <strong>{formatNumber(Math.round(macroCalories))}</strong>
+                <span>macro kcal</span>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
+
+            <div className="macro-legend">
+              {macroBreakdown.map((macro) => {
+                const share = macroCalories > 0 ? Math.round((macro.calories / macroCalories) * 100) : 0
+                return (
+                  <div className="macro-legend-item" key={macro.key}>
+                    <span className="macro-legend-swatch" style={{ backgroundColor: macro.color }} />
+                    <span className="macro-legend-copy">
+                      <strong>{macro.label}</strong>
+                      <small>{formatNumber(macro.grams)} g · {share}%</small>
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <p className="macro-chart-note">
+            Estimated from logged macros using 4 kcal/g for protein and carbohydrates, and 9 kcal/g for fat.
+          </p>
+          {macroCalories === 0 && <p className="macro-chart-empty">Log a meal to see your nutrient breakdown.</p>}
+        </section>
+
+        <section className="dashboard-section meal-breakdown-section">
+          <h2>Calories by Meal</h2>
+
+          <div className="meal-breakdown-grid">
+            {['breakfast', 'lunch', 'dinner', 'snack'].map((meal) => (
+              <div className="meal-breakdown-card" key={meal}>
+                <h3>
+                  {meal.charAt(0).toUpperCase() + meal.slice(1)}
+                </h3>
+
+                <strong>
+                  {formatNumber(mealTotals[meal])} kcal
+                </strong>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
 
       {/* Quick actions */}
       <section className="dashboard-section">

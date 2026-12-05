@@ -3,7 +3,7 @@ services/image_processor.py - checks an uploaded photo and saves a clean copy.
 
 Steps (Module 2 of the HLD)
     1. The extension must be jpg, jpeg, png or webp.
-    2. The size limit (8 MB) is enforced earlier by Flask's MAX_CONTENT_LENGTH.
+    2. The API enforces its configured upload size limit before processing.
     3. Pillow must really open it as JPEG, PNG or WEBP, with at most 40 megapixels.
        A renamed .exe or a corrupt file fails here.
     4. Fix the rotation that phones store in the EXIF "Orientation" tag.
@@ -12,12 +12,12 @@ Steps (Module 2 of the HLD)
     7. Save as a NEW JPEG with a random name. Re-encoding drops all EXIF
        metadata, including GPS location.
 
-Input : the uploaded file (or a path), its original filename and app.config
+Input : the uploaded file (or a path), its original filename and upload settings
 Output: (RGB image for the AI, a path such as "uploads/3f9c...jpg" that is stored
          in the database and served to its owner by the /uploads/<name> route)
 
-The user's own filename is never used to save the file, so names like
-"../../app.py" cannot overwrite anything.
+The user's own filename is never used to save the file, so path-like names
+cannot overwrite anything.
 """
 import uuid
 from pathlib import Path

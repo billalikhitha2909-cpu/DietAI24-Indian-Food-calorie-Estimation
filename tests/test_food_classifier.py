@@ -6,7 +6,7 @@ are skipped automatically if it has not been downloaded into models/ yet.
 import pytest
 from PIL import Image
 
-from config import Config
+from backend.app.core import config as Config
 from services.food_classifier import FoodClassifier, Guess, confidence_level, pick_suggestions, prompts_for
 
 
